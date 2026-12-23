@@ -33,7 +33,10 @@ def main():
         if not Path('data/raw/LD2011_2014.txt').exists():call('scripts/download_data.py')
         flags=['--torch'] if args.torch else []
         if not Path('results/smoke/experiments/lock.json').exists() or mode=='smoke':
-            call('-m','src.train','--smoke',*flags)
+            if Path('results/smoke/experiments/lock.json').exists():
+                call('-m', 'scripts.smoke', *flags)
+            else:
+                call('-m','src.train','--smoke',*flags)
         if mode=='smoke':return
         if Path('reports/audit_v2/protected.json').exists() and Path('results/predictions/test.npz').exists():
             if flags:raise SystemExit('Chạy nhánh PyTorch trong bản nghiên cứu riêng.')

@@ -95,16 +95,27 @@ def test_reload(data):
 
 def test_lock():
     lock=json.loads(Path('results/experiments/lock.json').read_text())
-    for k,v in lock['config']['code'].items():assert digest(Path(k))==v
+    from scripts.audit_v2 import check_sources
+    check_sources(lock['config'])
     for k,v in lock['files'].items():assert digest(Path('models')/k)==v
     assert lock['winner']==pd.read_csv('results/metrics/validation.csv').model[0]
 
-def test_resume(tmp_path):
+def test_resume(tmp_path, monkeypatch):
     from src.neural import fit
     from src.train import train
-    a=Path('results/predictions/test.npz')
+    from scripts.smoke import prepare_workspace
+    a=Path('results/predictions/test.npz').resolve()
     saved=digest(a)
+    # Không tái sử dụng hoặc ghi đè bộ thử từ phiên bản mã cũ.
+    from src import data as data_module
+    monkeypatch.setattr(data_module, "RAW", RAW.resolve())
+    prepare_workspace(tmp_path)
+    monkeypatch.chdir(tmp_path)
     train(smoke=True)
+    trial = Path('results/smoke/predictions/test.npz')
+    trial_hash = digest(trial)
+    train(smoke=True)
+    assert digest(trial) == trial_hash
     assert digest(a)==saved
     y=np.load('results/smoke/predictions/test.npz')['actual'].reshape(-1,24)
     x=np.tile(y[:,None],(1,14,1))

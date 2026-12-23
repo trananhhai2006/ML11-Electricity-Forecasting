@@ -114,7 +114,7 @@ def lessons():
     'ReLU(x) = max(0,x). MSE = Σ(dự báo − thực tế)² / n.',
     'Với lỗi chuẩn hóa 1 và −2, MSE bằng 2,5. Lưu trọng số khi lỗi xác thực thấp nhất, dừng sau bốn vòng không cải thiện.',
     net[['train','validation','seconds']],'validation','MSE',f'Vòng tốt nhất {net.validation.idxmin()} có MSE {net.validation.min():.4f}, so với tập học {net.train.loc[net.validation.idxmin()]:.4f}. Khoảng cách lớn cho thấy khó khái quát, dù lỗi xác thực cuối vẫn giảm.',
-    'Thực nghiệm dùng scikit-learn trên CPU vì Windows chặn thư viện PyTorch. Chưa có bằng chứng về GRU. Điểm khởi động mới có thể tạo lỗi chuẩn hóa lớn.','Kiểm tra phân phối sai số theo ngày hoạt động trước khi tăng số lớp.'))
+    'Thực nghiệm dùng scikit-learn trên CPU vì lúc huấn luyện Windows chặn thư viện PyTorch. Chưa đánh giá GRU trên UCI. Điểm khởi động mới có thể tạo lỗi chuẩn hóa lớn.','Kiểm tra phân phối sai số theo ngày hoạt động trước khi tăng số lớp.'))
     return z+evaluation()
 
 def evaluation():
@@ -130,7 +130,7 @@ def evaluation():
     z.append(lesson(5,'Kiểm chứng theo thời gian','Kết quả có phụ thuộc vào một lần chia dữ liệu?',
     'Tập học gồm hồ sơ đến 31/03/2014 và nhãn học từ 01/04 đến 30/06. Đánh giá mở rộng giữ ngày đầu cố định, thêm 14 ngày sau mỗi lượt. Cửa sổ trượt sẽ bỏ phần lịch sử cũ tương ứng. Mỗi lượt dựng lại hồ sơ trên cùng tiền tố, học lại bộ chuẩn hóa và mô hình.',
     'Độ lệch chuẩn mẫu s = √[Σ(xᵢ − trung bình)² / (n − 1)].',
-    'Bốn lượt xác thực lần lượt từ 06–19/05, 20/05–02/06, 03–16/06 và 17–30/06. Ngày học cuối luôn là ngày ngay trước lượt đánh giá.',
+    'Bốn lượt xác thực lần lượt từ 06–19/05, 20/05–02/06, 03–16/06 và 17–30/06. Biên học kết thúc ngay trước lượt đánh giá, ngày được lấy mẫu cuối còn phụ thuộc bước nhảy ba ngày.',
     t[['mean','std']],'mean','kW',f'Hist31 đạt {t.loc["Hist31","mean"]:.2f} ± {t.loc["Hist31","std"]:.2f} kW. S24 cao hơn {t.loc["S24","mean"]-t.loc["Hist31","mean"]:.2f} kW. Kiểm tra bổ sung Hist31 chỉ dùng dữ liệu trước tháng 7.',
     'Bốn lượt cùng mùa không đại diện đầy đủ mùa đông. Các tập học lồng nhau nên kết quả có phụ thuộc.','Theo dõi sai số khi chuyển mùa trước khi đưa vào vận hành.'))
     z.append(lesson(5,'Giá trị của từng nhóm biến','Nhãn cụm có cải thiện mô hình tuyến tính?',
@@ -187,12 +187,16 @@ def insight(item):
     a=item['table'][item['metric']]
     return f"{item['metric']} cao nhất ở {a.idxmax()} ({a.max():.3f}), thấp nhất ở {a.idxmin()} ({a.min():.3f}), chênh {a.max()-a.min():.3f} {item['unit']}. "+item['comment']
 
-def figure(i,item):
+def figure(i,item, *, inline=False):
+    from scripts.teaching import AXES, GROUPS, TITLES
     import matplotlib.pyplot as plt
-    fig,ax=plt.subplots(figsize=(9,3.3),layout='constrained')
+    fig,ax=plt.subplots(figsize=(10,4.2),layout='constrained')
     df=item['table']
     x=df[item['metric']]
+    ax.set_title(TITLES[i-1], pad=12, weight='bold')
+    ax.set_xlabel(AXES[i-1])
     if i==12:
+        ax.set_yscale('log')
         ax.plot(df.index,df.train,label='Huấn luyện',color='#0891B2')
         ax.plot(df.index,df.validation,label='Xác thực',color='#4F46E5')
         ax.legend()
@@ -200,16 +204,26 @@ def figure(i,item):
         for _,row in read('centers').iterrows():
             ax.plot(range(24),row.iloc[1:25].astype(float),label=f"C{row.cluster}")
         ax.legend(ncol=5)
-        ax.set_ylabel('Tải tương đối')
+        ax.set_ylabel('Tải tương đối (lần nền)')
         ax.set_xlabel('Giờ trong ngày')
     else:
         ax.bar(range(len(x)),x,color=['#0891B2' if j==x.idxmax() else '#4F46E5' for j in x.index])
-        ax.set_xticks(range(len(x)),[str(j) for j in x.index],rotation=27 if len(str(x.index[0]))>=4 or len(x)==10 else 0)
-        if i==17:ax.axhline(80,ls='--',color='#B24536')
-    if i!=10:ax.set_ylabel(item['metric']+' ('+item['unit']+')' if i!=12 else 'MSE chuẩn hóa')
+        ax.set_xticks(range(len(x)),[GROUPS.get(j,str(j)) for j in x.index],rotation=27 if len(str(x.index[0]))>=4 or len(x)==10 else 0)
+        if i==17:
+            ax.axhline(80,ls='--',color='#B24536',label='Mục tiêu 80%')
+            ax.set_ylim(0,100)
+            ax.legend(loc='lower right')
+    if i!=10:
+        label = {'mean':'Trung bình','kW':'Công suất','meters':'Số công tơ',
+                 'n':'Số đặc trưng','coverage':'Độ bao phủ','wins':'Số điểm thắng',
+                 'silhouette':'Độ tách'}.get(item['metric'], item['metric'])
+        ax.set_ylabel(f"{label} ({item['unit']})" if i!=12 else 'MSE chuẩn hóa (thang logarit)')
     ax.set_axisbelow(True)
     ax.grid(axis='y',alpha=.18)
     ax.spines[['top','right','left']].set_visible(False)
-    fig.savefig(F/f'{i:02}.png',dpi=155)
+    if inline:
+        from IPython.display import display
+        display(fig)
+    else:
+        fig.savefig(F/f'{i:02}.png',dpi=155)
     plt.close(fig)
-

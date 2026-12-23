@@ -1,6 +1,6 @@
 """Kiểm toán chỉ đọc. Không gọi fit hoặc ghi vào kho thực nghiệm."""
 from pathlib import Path
-import json,joblib,sys
+import hashlib, json, joblib, subprocess, sys
 import numpy as np
 import pandas as pd
 from src.data import HOURLY,RAW,digest,DAYS
@@ -15,6 +15,35 @@ R=Path('results')
 AUD=Path('reports/audit_v2')
 AUD.mkdir(exist_ok=True,parents=True)
 def read(k):return pd.read_csv(R/'metrics'/f'{k}.csv')
+
+
+def check_sources(config):
+    """Xác thực riêng mã đã học và hai mô-đun bảo trì sau lần khóa."""
+    paths = {Path(k.replace(chr(92), '/')): v for k, v in config['code'].items()}
+    expected = {Path('src') / f'{name}.py' for name in ('data', 'features', 'train', 'metrics', 'neural')}
+    if set(paths) != expected:
+        raise ValueError('Danh mục mã trong bản khóa không đầy đủ')
+    current = {path: digest(path) for path in paths}
+    changed = {path for path in paths if current[path] != paths[path]}
+    if not changed:
+        return
+    # Chỉ chấp nhận đúng cặp phiên bản đã đối chiếu. Không sửa lock.json
+    # và không cho phép dùng mã mới để tiếp tục huấn luyện bản khóa cũ.
+    trained = 'e49ff5a656b70447d49cb09a230c052c7b89e274'
+    maintained = '156bc4885127e1037656537c72f4deb6359570d3'
+    if changed != {Path('src/metrics.py'), Path('src/neural.py')}:
+        raise ValueError(f'Mã nguồn khác bản khóa: {changed}')
+
+    def at_commit(commit, path):
+        data = subprocess.check_output(['git', 'show', f'{commit}:{path.as_posix()}'])
+        return hashlib.sha256(data).hexdigest()
+
+    for path in paths:
+        if at_commit(trained, path) != paths[path] or at_commit(maintained, path) != current[path]:
+            raise ValueError(f'Sai dấu mã nguồn tại {path}')
+    print('Mã lúc học khớp e49ff5a. Mã hiện tại khớp 156bc48. Khác bản khóa: metrics.py, neural.py.')
+
+
 def check():
     files=[RAW,HOURLY,R/'experiments/lock.json',*Path('models').glob('*'),*(R/'predictions').glob('*'),*(R/'metrics').glob('*')]
     hashes={f.as_posix():digest(f) for f in files if f.is_file()}
@@ -22,7 +51,7 @@ def check():
     if path.exists():assert json.loads(path.read_text())==hashes
     else:path.write_text(json.dumps(hashes,indent=2))
     lock=json.loads((R/'experiments/lock.json').read_text())
-    for k,v in lock['config']['code'].items():assert digest(Path(k))==v
+    check_sources(lock['config'])
     for k,v in lock['files'].items():assert digest(Path('models')/k)==v
     assert digest(HOURLY)==lock['config']['data']
     assert digest(RAW)==json.loads((R/'experiments/audit.json').read_text())['sha256']

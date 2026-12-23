@@ -69,7 +69,7 @@ def pages():
         yield blocks
         previous=ch
     yield [('h','Tài liệu tham khảo'),('p','1. Trindade, A. (2015). ElectricityLoadDiagrams20112014. UCI Machine Learning Repository. DOI 10.24432/C58C86. Giấy phép CC BY 4.0. Dữ liệu được tổng hợp, chuẩn hóa và phân tích trong dự án này.'),('p','2. Assembleia da República, Portugal. Feriados nos países da União Europeia. Tài liệu về thay đổi ngày lễ tại Bồ Đào Nha từ 2013.'),('small','ficheiros.parlamento.pt/DILP/Folhas_Informativas/Feriados_Nacionais/Folha_Feriados_UE.pdf'),('p','3. Hyndman, R. J. và Athanasopoulos, G. (2021). Forecasting: Principles and Practice, ấn bản 3. OTexts. otexts.com/fpp3/'),('p','4. Tài liệu scikit-learn về Ridge, KMeans, MLPRegressor và HistGradientBoostingRegressor. scikit-learn.org/stable/'),('p','5. SciPy, scipy.stats.wilcoxon. docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wilcoxon.html'),('sub','Khai báo sử dụng trí tuệ nhân tạo'),('p','Codex hỗ trợ kiểm tra kho mã, xây dựng và chạy quy trình xử lý, mô hình, kiểm thử, trực quan hóa, soạn báo cáo, trình chiếu và câu hỏi ôn tập. Các kết quả định lượng xuất phát từ tệp UCI trên máy. Chưa có đề cương chính thức để xác minh mẫu khai báo. Thành viên cần rà soát nội dung, điền thông tin và tự chịu trách nhiệm khi nộp.')]
-    yield [('h','Phụ lục A · Đọc chỉ số'),('p','Ký hiệu y là thực tế, ŷ là dự báo, e = ŷ − y, n là số cặp, ȳ là trung bình thực tế. Ví dụ dùng y = (1, 3), ŷ = (2, 1), d = 2 và hai khoảng [1,3], [0,2].')]+[('small',s) for s in METRICS]+[('sub','Phụ lục B · Dấu vết thực nghiệm'),('small','Chạy python run_all.py evaluate-only để dựng lại bảng từ results/predictions/test.npz. Dùng report-only để kết xuất tài liệu. Xem REPRODUCIBILITY.md để khôi phục đầy đủ môi trường.'),('small','SHA-256 dữ liệu gốc'),('small',audit['sha256']),('small','Các mốc giờ dùng lưới UCI. Mã nguồn và mô hình có dấu kiểm tra riêng trong results/experiments/lock.json.')]
+    yield [('h','Phụ lục A · Đọc chỉ số'),('p','Ký hiệu y là thực tế, ŷ là dự báo, e = ŷ − y, n là số cặp, ȳ là trung bình thực tế. Ví dụ dùng y = (1, 3), ŷ = (2, 1), d = 2 và hai khoảng [1,3], [0,2].')]+[('small',s) for s in METRICS]+[('sub','Phụ lục B · Dấu vết thực nghiệm'),('small','Chạy python run_all.py evaluate-only để dựng lại bảng từ results/predictions/test.npz. Dùng report-only để kết xuất tài liệu. Xem docs/PROJECT_GUIDE.md để khôi phục đầy đủ môi trường.'),('small','SHA-256 dữ liệu gốc'),('small',audit['sha256']),('small','Các mốc giờ dùng lưới UCI. Mã nguồn và mô hình có dấu kiểm tra riêng trong results/experiments/lock.json.')]
 METRICS=[
 'MAE – Mean Absolute Error (sai số tuyệt đối trung bình) = Σ|e|/n = 1,5 kW. Càng thấp càng tốt. Dễ hiểu nhưng không chỉ hướng sai.',
 'MSE – Mean Squared Error (sai số bình phương trung bình) = Σe²/n = 2,5 kW². Thấp tốt, nhấn mạnh lỗi lớn và khó đọc theo đơn vị gốc.',
@@ -219,7 +219,7 @@ def extra_figures():
     ax.fill_between(x,(p-q).clip(0),p+q,color='#B9E7DC',label='Khoảng 80%')
     ax.plot(x,p,color='#006A65',lw=2,label='Dự báo')
     ax.plot(x,a,color='#CB632A',lw=2,label='Thực đo')
-    ax.set(xlabel='Giờ địa phương • 25/12/2014',ylabel='MT_362  /  kW')
+    ax.set(title='MT_362 · Dự báo và thực đo ngày Giáng sinh', xlabel='Giờ địa phương • 25/12/2014', ylabel='Công suất (kW)')
     ax.legend(ncol=3,fontsize=9)
     fig.savefig(F/'demo.png',dpi=155)
     plt.close(fig)
@@ -296,4 +296,3 @@ def build():
     pdf()
     slides()
 if __name__=='__main__':build()
-

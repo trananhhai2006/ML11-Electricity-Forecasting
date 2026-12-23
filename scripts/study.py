@@ -54,15 +54,33 @@ def build():
     para('Hướng dẫn hiểu toàn bộ đề tài ML11',17,IND,True)
     para('Hãy bắt đầu bằng bốn số đo, tự tính một giờ rồi lần theo dữ liệu tới dự báo và cảnh báo. Mỗi chương có câu hỏi tự kiểm tra. Những con số dùng để bảo vệ xuất phát từ bản thực nghiệm đã khóa.')
     pic('reports/ui_preview/05_1440x900.png','Bài thực hành cuối khóa · MT_362 ngày 25/12/2014. Hãy thử xác định ba giờ cần kiểm tra trước khi đọc lời giải.')
-    files=[next(Path('docs').glob(f'{j:02}_*.md')) for j in [0,1,2,6,4,3,5]]+[Path('reports/audit_v2/RIDGE_ETS.md')]
+    guide = Path('docs/PROJECT_GUIDE.md')
+    card = Path('docs/MODEL_CARD.md')
+    acceptance = Path('docs/ACCEPTANCE.md')
+
+    def chapter(file, start, end=None):
+        source = file.read_text(encoding='utf8')
+        left = source.index('## ' + start)
+        right = source.index('## ' + end, left + 3) if end else len(source)
+        return file, source[left:right].strip().splitlines()
+
+    chapters = [
+        chapter(guide, 'Mở ứng dụng', 'Khi nào cần'),
+        chapter(guide, 'Khi nào cần', 'Theo dấu'),
+        chapter(guide, 'Theo dấu', 'Lộ trình theo'),
+        chapter(card, 'Sổ tay thuật toán', 'Đọc kết quả'),
+        chapter(card, 'Đọc kết quả', 'Biên bản kỹ thuật'),
+        chapter(acceptance, 'Bằng chứng theo tuần', 'Kiểm thử giao diện'),
+        chapter(guide, 'Lộ trình theo', 'Mẫu xác nhận'),
+        chapter(card, 'Biên bản kỹ thuật'),
+    ]
     questions=['Mở đúng mô hình và ngày rồi tải lại 24 dòng dữ liệu.','Vì sao 14 kW trung bình trong một giờ tương ứng 14 kWh nhưng hai đơn vị không thay thế được nhau?','Nếu số đo 23h đến muộn hai giờ, hãy liệt kê những biến không còn hợp lệ.','Tính một lần cập nhật ETS và chỉ ra khác biệt giữa biến trễ của cây với đầu vào mạng.','Tại sao 221 khách hàng có thể cải thiện mà MAE gộp vẫn tăng?','Phân biệt kiểm tra kỹ thuật với xác nhận của giảng viên.','Chọn một cải tiến và nêu cửa sổ đánh giá chưa từng sử dụng.','Giải thích bằng công thức vì sao biến tháng có thể kéo dự báo xuống âm.']
     doc.add_page_break()
     para('Lộ trình đọc',21,IND,True)
-    for j,f in enumerate(files,1):
-        para(f'{j:02}    '+f.read_text(encoding='utf8').splitlines()[0].strip('# '),12,'0F172A',True)
+    for j,(f,lines) in enumerate(chapters,1):
+        para(f'{j:02}    '+lines[0].strip('# '),12,'0F172A',True)
         para(questions[j-1],10,'475569')
-    for j,f in enumerate(files,1):
-        lines=f.read_text(encoding='utf8').splitlines()
+    for j,(f,lines) in enumerate(chapters,1):
         doc.add_page_break()
         para(f'BÀI {j:02}    /    ML11',10,IND,True)
         i=0

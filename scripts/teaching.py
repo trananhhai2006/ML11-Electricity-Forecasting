@@ -1,24 +1,4 @@
-"""Lớp diễn giải sổ học tập. Không thay đổi dữ liệu và dự báo."""
-import nbformat as nb
-TOPICS={
-1:('Đọc và kiểm toán dữ liệu','Đọc tệp phân cách bằng dấu chấm phẩy, phân vị và khoảng cách thời gian.','Mỗi ngày có 24 × 4 = 96 khoảng. Nếu có 8 khoảng cho 2 điểm thì có 16 ô tải. Tỷ lệ 0 bằng số ô 0 chia số ô tải, không tính cột thời gian.','Tệp hợp lệ về lưới chưa chứng minh mọi số 0 đều là nghỉ hoạt động. Giữ dấu vết kiểm toán để đối chiếu sổ 02.'),
-2:('Đơn vị, chu kỳ và lịch','Trung bình, độ lệch chuẩn, kW và kWh.','P là công suất, Δt là độ dài khoảng, E là điện năng. Trong ρ(k), k là số giờ trễ, y là tải, ȳ là trung bình, Σ là cộng các mẫu hợp lệ.','Độ trễ ngày và tuần đáng thử. Giữ lưới UCI và tách ảnh hưởng của thay đổi số khách hàng khi đọc xu thế.'),
-3:('Biểu diễn và phân nhóm','Khoảng cách Euclid, trung bình theo giờ, nguyên tắc chỉ dùng quá khứ.','xᵢ là hồ sơ điểm i, μ là tâm, J là tổng khoảng cách bình phương, a là khoảng cách trung bình trong cụm và b là khoảng cách trung bình đến cụm khác gần nhất. h là giờ từ 0 đến 23.','K = 5 mô tả hồ sơ. Cần phép loại bỏ riêng để đo lợi ích dự báo, nhất là với cụm đơn.'),
-4:('Các mốc so sánh và học máy','Biến đầu vào, biến đích, phần dư, huấn luyện và xác thực.','o là gốc lúc 00h, h là bước từ 1 đến 24, m là chiều dài mùa. y là thực tế, X là ma trận đầu vào, β là hệ số, α là mức phạt Ridge hoặc tốc độ cập nhật mức ETS tùy công thức. η là tốc độ cộng cây.','S24 là đối chứng mạnh. Dùng kết quả xác thực để chọn mô hình, đồng thời kiểm tra ngoại suy ở Ridge.'),
-5:('Mạng dự báo cả ngày','Phép nhân ma trận, đạo hàm và tối ưu theo lô.','x là đầu vào, W là trọng số, b là độ lệch, n là số phần tử dự báo. Với x = (1,2), W = (2,−1), b = 1 thì ReLU(Wx+b) = 1.','Mạng CPU đã thực thi. Mã GRU chưa tạo kết quả. Cần theo dõi lỗi điểm mới và sai lệch phân phối trước khi tăng độ sâu.'),
-6:('Thiết kế kiểm chứng','Mốc thời gian phát hành, tập giữ lại và so sánh có đối chứng.','n là số cửa sổ, xᵢ là MAE cửa sổ i. Với hai giá trị 4 và 6, trung bình là 5 và độ lệch chuẩn mẫu là √2.','Độ ổn định ngắn hạn không bảo đảm qua mùa. Tách ảnh hưởng nhóm biến trên Ridge khỏi kết luận về cây.'),
-7:('Sai số, khoảng và kiểm định','Trị tuyệt đối, phân vị, giả thuyết thống kê, rủi ro kiểm định nhiều lần.','y và ŷ là đo và dự báo, dᵢ là MAE trễ ngày trong lịch sử điểm i. n là số ngày hiệu chỉnh, q là bán kính, k là hạng đánh số từ 1. Δ là chênh lệch theo cặp, p là xác suất đuôi dưới giả thuyết gốc.','Độ bao phủ chưa đạt 80%. Không điều chỉnh trên kỳ kiểm tra. Chênh MAE nhỏ không mặc nhiên có ý nghĩa thực tế.'),
-8:('Từ sai số đến quyết định','Độ lệch có dấu, tỷ lệ ngoài khoảng và sự khác nhau giữa công suất với điện năng.','e = ŷ − y. e > 0 là thừa, e < 0 là thiếu. Tỷ trọng lỗi bằng tổng |e| của một điểm chia tổng |e| của tất cả điểm trong ngày.','Ngày lễ là tình huống rủi ro cao. Kiểm tra lịch và tính sẵn sàng của công tơ trước khi diễn giải.')}
-GUIDE={
-4:'Chuẩn bị đo thời gian, định dạng bảng và cách hiển thị nhận xét. Hàm bang nhận bảng cùng tiêu đề, note nhận kết luận dẫn sang bước tiếp theo.',
-5:'Tìm đường dẫn từ thư mục hiện hành. Đọc hàng đầu bằng bộ đọc văn bản để tên trống không bị thay thế. Kết quả là danh sách cột để kiểm tra khi quét.',
-7:'Định nghĩa kích thước khối và các bộ đếm. Số tham chiếu dùng để phát hiện sai cấu trúc, không thay cho số đếm thực.',
-8:'Hàm kiem_tra_moc đối chiếu mốc trong khối và mốc cuối khối trước. Giữ ranh giới này để không bỏ sót mốc đứt đoạn.',
-9:'Hàm cap_nhat_chat_luong nhận ma trận số và bộ đếm. Kiểm tra hữu hạn trước khi tính thống kê để giá trị hỏng không lan sang đặc trưng.',
-10:'Hàm cap_nhat_mau giữ ví dụ đầu, cuối và mẫu ngẫu nhiên để đối chiếu cách đọc. Mẫu này không tham gia chia tập.',
-11:'Hàm quet_du_lieu duyệt từng khối và ghi vùng tạm theo chuỗi. Nhánh dự phòng xử lý khi bộ đọc số gặp văn bản lạ.',
-12:'Hàm tong_hop_tung_chuoi đọc từng điểm từ vùng tạm để tính phân vị, biên số dương và ngoại lệ. Kết quả dùng cho phân tích phân phối.',
-13:'Mở vùng lưu tạm, chạy quét và tổng hợp. Khi ra khỏi khối, tài nguyên được thu hồi. Chỉ giữ số liệu cần để tạo bảng và hình.'}
+"""Nhận xét dựa trên kết quả thực thi và nhãn trình bày của sổ ML11."""
 LEGACY={
 14:('Đối chiếu kích thước, mẫu đầu, cuối và mẫu kiểm tra','Tách đúng dấu thập phân và thời gian tránh dịch một cột khi đọc.','Xác nhận lưới trước khi tính tải giờ.','Mẫu vài dòng không đại diện phân phối.'),
 16:('Phân biệt cột mốc và cột tải','Một mốc làm khóa cho nhiều chuỗi.','Gán đúng kiểu và đơn vị trước khi gộp.','Mã điểm không mô tả ngành nghề.'),
@@ -41,31 +21,6 @@ def legacy(i,s):
     a,b,c,d=LEGACY[i]
     return f'**Quan sát.** {a}.\n\n**Phân tích.** {s}\n\n**Giải thích.** {b}\n\n**Ý nghĩa nghiệp vụ.** {c}\n\n**Quyết định.** '+{
     14:'Dùng toàn tệp để xác nhận số đếm.',16:'Chỉ đưa cột MT vào phép tính tải.',19:'Chia theo nền 14 ngày khi học.',21:'Không điền trung bình hàng loạt.',23:'Dừng nếu chỉ mục lệch lưới.',25:'Đánh dấu hồ sơ chưa hoạt động.',27:'Báo cả MAE và RMSE.',29:'Gắn nhãn đầu giờ sau khi gộp.',31:'Không tự động đổi sang UTC.',33:'Theo dõi riêng các đỉnh lớn.',35:'Phân cụm trên tiền tố trước tháng 4.',37:'Kiểm chứng bằng mẫu tương lai.',39:'Đối chiếu WAPE theo điểm.',41:'Dùng thêm hình chiếu hai chiều.',43:'So sánh tổng từng đồng hồ.',45:'Đóng băng mốc chia trước khi chọn.',47:'Lưu bảng tổng hợp để tránh đọc lại.'}[i]+f'\n\n**Hạn chế.** {d}'
-def first_book(n):
-    if any('ML11-TEACHING' in c.source for c in n.cells):return n
-    original=n.cells
-    cells=[]
-    for i,c in enumerate(original):
-        if i==0:
-            title,prior,math,end=TOPICS[1]
-            cells.append(nb.v4.new_markdown_cell(f'<!-- ML11-TEACHING -->\n# {title}\n**Kiến thức cần biết.** {prior}\n\n**Ký hiệu và ví dụ.** {math}\n\n**Mục tiêu.** Xác minh từng mốc, đơn vị và biên hoạt động trước khi gộp. Dữ liệu năm 2014 ở đây chỉ phục vụ kiểm toán hồi cứu.'))
-        if c.cell_type=='code':
-            msg=GUIDE.get(i)
-            if i in LEGACY:
-                a,b,action,limit=LEGACY[i]
-                msg=f'{a} từ kết quả quét từng khối. {b} Dùng bảng và hình để quyết định bước sau. {action}'
-                c.source=f'buoc = {i}\n'+c.source
-            if i==4:
-                c.source=c.source.replace('def note(noi_dung):','''import sys
-sys.path.insert(0,str(next(p for p in (Path.cwd(),*Path.cwd().parents) if (p/'scripts/teaching.py').exists())))
-from scripts.teaching import legacy
-
-def note(noi_dung):''').replace('display(Markdown(noi_dung))','display(Markdown(legacy(buoc,noi_dung)))')
-            cells.append(nb.v4.new_markdown_cell('**Hướng dẫn đọc mã.** '+msg))
-        cells.append(c)
-        if i==47:cells.append(nb.v4.new_markdown_cell('**Kết luận và cải thiện.** '+TOPICS[1][-1]+' Bổ sung lịch sự cố khi có nguồn xác minh.'))
-    n.cells=cells
-    return n
 def explain(item,j,plot=False):
     t=item['table']
     s=t[item['metric']]
@@ -76,5 +31,88 @@ def explain(item,j,plot=False):
         centers=read('centers').iloc[:,1:25]
         contrast=f'Tải tương đối cao nhất {centers.max().max():.3f} lần nền và thấp nhất {centers.min().min():.3f}, chênh {centers.max().max()-centers.min().min():.3f}.'
     if j==12 and plot:contrast+=f' Chênh xác thực và học cuối kỳ là {s.iloc[-1]-t.train.iloc[-1]:.4f}.'
+    if plot:
+        # Câu hỏi của hình khác phép tìm cực trị trong bảng.
+        contrast = plot_reading(j, t, contrast)
     reason=['Có thể nhiều điểm hoạt động trùng giờ.','Trễ 24 giờ giữ được dạng tải trong ngày.','Hệ số mức lớn truyền sai số cuối ngày nhanh hơn.','UCI ghi 0 trước khi điểm được tạo.','Giờ mùa hè có thể làm tổng quanh 01h khác thường.','Tự tương quan có thể tăng do số đồng hồ hoạt động cùng tăng.','Quý và ngày lễ không có cùng số ngày quan sát.','Các thống kê bổ sung có thể chứa thông tin trùng nhau.','Độ tách cụm không tăng đơn điệu theo K.','Hồ sơ hẹp của MT_093 có thể tạo một tâm riêng.','Các biến tháng ngoại suy xa miền học có thể gây lệch tuyến tính.','Mạng học trên một quý nên khó khái quát sang thời kỳ khác.','Cấu trúc ngày có thể thay đổi khi chuyển tháng.','Mỗi nhóm biến thay đổi cả hệ số của biến cũ.','Tương tác phi tuyến có thể giúp cây nhận dạng thay đổi theo giờ.','Một số đồng hồ lớn chi phối bình phương sai số.','Dịch chuyển sang kỳ nghỉ có thể làm bán kính cũ quá hẹp.','Nhiều chênh lệch cùng dấu làm tăng tổng hạng theo một hướng.','Quy mô khác nhau có thể khuếch đại sai số kW.','Mức tải lễ giảm mạnh so với ngày liền trước.','Mức bao phủ thấp khiến việc dùng một dự báo điểm có thêm rủi ro.'][j-1]
     return f'**Quan sát.** {item["title"]} · '+('Đọc độ lớn và hình dạng trên cùng trục.' if plot else 'Đối chiếu các hàng trong bảng.')+f'\n\n**Phân tích.** {contrast}\n\n**Giải thích.** {reason}\n\n**Ý nghĩa nghiệp vụ.** {item["comment"]}\n\n**Quyết định.** {item["action"]}\n\n**Hạn chế.** {item["limit"]}'
+
+
+TITLES = [
+    'Tổng phụ tải bình quân theo giờ trước tháng 7/2014',
+    'Sai số xác thực khi giữ mức cuối và lặp theo mùa',
+    'Sai số xác thực theo tốc độ cập nhật mức tải',
+    'Số công tơ theo năm xuất hiện tải dương đầu tiên',
+    'Tổng tải 01h ở ngày đổi giờ trên lưới UCI',
+    'Tự tương quan của tổng tải theo độ trễ',
+    'Tổng phụ tải bình quân theo quý trong tập học',
+    'Số đặc trưng tích lũy sau từng bước',
+    'Độ tách hồ sơ theo số cụm',
+    'Tâm của năm cụm theo giờ',
+    'Sai số xác thực của hồi quy và cây tăng cường',
+    'Mất mát khi học và xác thực của mạng đa lớp',
+    'Sai số trung bình trên bốn cửa sổ mở rộng',
+    'Sai số xác thực khi thêm biến vào Ridge100',
+    'So sánh mười cấu hình trên tập xác thực',
+    'Sai số kiểm tra của mười cấu hình đã khóa',
+    'Độ bao phủ của Hist31 theo bước dự báo',
+    'Số công tơ có MAE Hist31 thấp hơn đối chứng',
+    'Sai số Hist31 theo bước dự báo',
+    'Bảy ngày có sai số Hist31 cao nhất',
+    'Sai số kiểm tra của bốn phương pháp tiêu biểu',
+]
+AXES = ['Giờ địa phương', 'Mô hình', 'Mô hình', 'Năm', 'Năm và tháng',
+        'Độ trễ (giờ)', 'Quý', 'Nhóm cuối được thêm', 'Số cụm K', 'Cụm',
+        'Mô hình', 'Vòng học', 'Mô hình', 'Nhóm cuối được thêm', 'Mô hình',
+        'Mô hình', 'Bước dự báo (1 = 00h)', 'Đối chứng', 'Bước dự báo (1 = 00h)',
+        'Ngày kiểm tra', 'Mô hình']
+GROUPS = {'Lag':'Trễ', 'Calendar':'Lịch', 'Rolling':'Cửa sổ', 'Profile':'Hồ sơ', 'Cluster':'Cụm'}
+
+
+def presentation(table, j):
+    # Không làm tròn p rất nhỏ thành 0 hoặc đổi đơn vị của bảng gốc.
+    unit = 'MW' if j in (1, 7) else 'kW'
+    labels = {'mean':f'Trung bình ({unit})', 'median':f'Trung vị ({unit})',
+              'std':f'Độ lệch chuẩn ({unit})', 'kW':'Tổng tải (MW)',
+              'MAE':'MAE (kW)', 'RMSE':'RMSE (kW)', 'WAPE':'WAPE (%)',
+              'MASE':'MASE (tỷ số)', 'seconds':'Thời gian (s)', 'n':'Số biến',
+              'meters':'Số điểm', 'count':'Số điểm', 'train':'MSE học (chuẩn hóa)',
+              'validation':'MSE xác thực (chuẩn hóa)', 'coverage':'Bao phủ (%)',
+              'width':'Độ rộng (kW)', 'bias':'Độ lệch (kW)', 'wins':'Số điểm thắng',
+              'median_delta':'Trung vị Δ (kW)', 'bonferroni':'p hiệu chỉnh',
+              'silhouette':'Độ tách', 'SSE':'Tổng bình phương', 'DB':'DB ↓', 'CH':'CH ↑'}
+    labels.update({f'h{h}':f'{h:02}h (lần nền)' for h in (0, 12, 18, 20)})
+    out = table.rename(columns=labels, index=GROUPS).rename_axis(AXES[j-1])
+    # Giữ nguyên độ chính xác khi so sánh, chỉ định dạng bản hiển thị.
+    if j == 18:
+        out['p hiệu chỉnh'] = out['p hiệu chỉnh'].map('{:.3g}'.format)
+    return out.round(5)
+
+
+def plot_reading(j, t, default):
+    if j == 1:
+        return f'Ở giờ đỉnh {t["mean"].idxmax()}h, trung bình cao hơn đáy {t["mean"].max()-t["mean"].min():.2f} MW. Đây là biên độ của lịch bình quân.'
+    if j == 4:
+        return f'{int(t.meters.iloc[0])}/{int(t.meters.sum())} công tơ có lần dương đầu trong năm đầu. Tổng tải tăng có thể phản ánh cả khách mới.'
+    if j == 6:
+        return f'Trễ 24 và 168 giờ lần lượt đạt {t.ACF[24]:.4f} và {t.ACF[168]:.4f}. Cột biểu diễn các trễ chọn lọc, không phải các giờ liên tiếp.'
+    if j == 8:
+        return f'Số cột thêm theo từng nhóm là {t.n.diff().fillna(t.n.iloc[0]).astype(int).tolist()}. Chiều đầu vào tăng không bảo đảm sai số giảm.'
+    if j == 9:
+        return f'K = 5 hơn K = 4 khoảng {t.silhouette[5]-t.silhouette[4]:.4f} và hơn K = 6 khoảng {t.silhouette[5]-t.silhouette[6]:.4f}. Cực đại này khá nông.'
+    if j == 12:
+        return f'MSE học giảm từ {t.train.iloc[0]:.4f} xuống {t.train.iloc[-1]:.4f}, xác thực từ {t.validation.iloc[0]:.4f} xuống {t.validation.iloc[-1]:.4f}. Hai đường dùng trục logarit để còn thấy biến động của cả hai.'
+    if j == 14:
+        return f'Cột lịch tăng {t.MAE.Calendar-t.MAE.Lag:.2f} kW, thêm thống kê trượt giảm {t.MAE.Calendar-t.MAE.Rolling:.2f} kW. Thứ tự thêm ảnh hưởng kết luận.'
+    if j in (2, 3, 11, 13, 15, 16, 21):
+        a = t['mean' if j == 13 else 'MAE'].sort_values()
+        return f'Hai cột thấp nhất là {a.index[0]} và {a.index[1]}, cách nhau {a.iloc[1]-a.iloc[0]:.3f} kW. So trên cùng kỳ và xem thêm độ phân tán.'
+    if j == 17:
+        return f'{int((t.coverage >= 80).sum())}/24 bước chạm hoặc vượt 80%. Bước {t.coverage.idxmin()} hụt nhiều nhất, {80-t.coverage.min():.2f} điểm phần trăm.'
+    if j == 18:
+        return f'{int((t.bonferroni < .05).sum())}/{len(t)} so sánh có p điều chỉnh dưới 0,05. Chiều cao cột chỉ đếm số điểm thắng, không phải trị số p.'
+    if j == 19:
+        return f'Giờ {int(t.MAE.idxmax())-1}h có MAE {t.MAE.max():.2f} kW. Chênh với giờ dễ nhất là {t.MAE.max()-t.MAE.min():.2f} kW.'
+    if j == 20:
+        return f'Ngày đứng đầu vượt ngày thứ hai {t.MAE.iloc[0]-t.MAE.iloc[1]:.2f} kW. Trục ngang xếp theo độ khó, không mô tả xu thế thời gian.'
+    return default

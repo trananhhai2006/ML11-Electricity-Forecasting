@@ -3,10 +3,10 @@
   "docx_tables": 10,
   "docx_images": 22,
   "books": 8,
-  "code": 82,
-  "tables": 54,
+  "code": 92,
+  "tables": 61,
   "figures": 38,
-  "markdown": 98,
+  "markdown": 107,
   "pdf": {
     "pages": 26,
     "images": 22

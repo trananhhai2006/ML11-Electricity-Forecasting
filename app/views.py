@@ -177,9 +177,9 @@ def library():
     with b.container(border=True):
         st.subheader('Kịch bản trình diễn')
         st.write('1. Kiểm tra giờ đỉnh của một điểm đo.\n2. Xem cụm và thứ hạng xác thực.\n3. Chọn MT_362, Hist31, 25/12/2014.\n4. Đối chiếu 11/12 và xuất tệp 24 giờ.')
-        note('Ưu tiên đối chiếu đề cương và kiểm tra Office. Tiếp theo là dữ liệu mới, lịch nghỉ và kiểm chứng khoảng dự báo. GRU chưa thực nghiệm.',True)
+        note('Ưu tiên đối chiếu đề cương và kiểm tra Office. Tiếp theo là dữ liệu mới, lịch nghỉ và kiểm chứng khoảng dự báo. GRU chưa được đánh giá trên UCI.',True)
     st.subheader('Thư viện học tập')
-    for file in sorted((ROOT/'docs').glob('0*.md')):
+    for file in sorted((ROOT/'docs').glob('*.md')):
         with st.expander(file.read_text(encoding='utf8').splitlines()[0].lstrip('# ')):
             st.download_button('Tải tài liệu',file.read_bytes(),file.name,key=file.name)
             intro=file.read_text(encoding='utf8').split('![')[0].split('## ')[0].strip().splitlines()[1:]
